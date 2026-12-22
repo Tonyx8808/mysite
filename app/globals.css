@@ -44,7 +44,7 @@ body {
   color: var(--white);
   font-family: 'DM Sans', sans-serif;
   overflow-x: hidden;
-  cursor: none;
+  cursor: auto;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -579,3 +579,506 @@ img {
     display: none;
   }
 }
+
+
+
+/* ============================================
+   ARUSSODEV — SERVICES / MOOD BOARD CAROUSEL
+============================================ */
+
+.ar-services {
+  position: relative;
+  width: 100%;
+  padding: clamp(90px, 10vw, 140px) 0 75px;
+  overflow: hidden;
+  background: #040710;
+  isolation: isolate;
+}
+
+/* ─── Ambient background ─── */
+
+.ar-services::before {
+  content: '';
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  width: 75vw;
+  height: 55vw;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 80, 255, 0.055) 0%,
+    transparent 68%
+  );
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ar-services::after {
+  content: '';
+  position: absolute;
+  bottom: 5%;
+  right: -15%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(
+    ellipse,
+    rgba(0, 163, 255, 0.045),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ─── Header ─── */
+
+.ar-services-heading {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto clamp(45px, 6vw, 75px);
+  padding: 0 clamp(1rem, 5vw, 4rem);
+  text-align: left;
+}
+
+.ar-services-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.4rem;
+  font-family: var(--font-space-mono);
+  font-size: clamp(0.55rem, 1.3vw, 0.62rem);
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  color: rgba(255,255,255,0.3);
+}
+
+.ar-services-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #0066FF;
+  box-shadow: 0 0 9px #0066FF;
+}
+
+/* Titolo identico a ProjectsSection */
+
+.ar-services-heading-title {
+  font-family: var(--font-syne);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: rgba(255,255,255,0.92);
+  margin: 0;
+}
+
+.ar-services-heading-title span {
+  background: linear-gradient(
+    125deg,
+    #0066FF 0%,
+    #00A3FF 50%,
+    #00D4FF 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ar-services-heading p {
+  margin: 1.3rem 0 0;
+  max-width: 470px;
+  font-family: var(--font-space-mono);
+  font-size: clamp(0.6rem, 1.4vw, 0.65rem);
+  line-height: 1.9;
+  letter-spacing: 0.03em;
+  color: rgba(255,255,255,0.38);
+}
+
+/* ─── Mood Board ─── */
+
+.ar-moodboard {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 35px 0 60px;
+  perspective: 1400px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.ar-moodboard-glow {
+  position: absolute;
+  top: 20%;
+  left: 15%;
+  width: 70%;
+  height: 65%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse,
+    rgba(0, 102, 255, 0.12),
+    rgba(111, 55, 255, 0.055) 45%,
+    transparent 75%
+  );
+  filter: blur(65px);
+}
+
+.ar-moodboard-track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  width: max-content;
+  padding: 15px 25px;
+  transform-style: preserve-3d;
+  animation: ar-moodboard-scroll 65s linear infinite;
+}
+
+.ar-moodboard:hover .ar-moodboard-track {
+  animation-play-state: paused;
+}
+
+@keyframes ar-moodboard-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ─── Service Card ─── */
+
+.ar-service-card {
+  position: relative;
+  flex: 0 0 310px;
+  height: 450px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.075);
+  border-radius: 4px;
+  background: rgba(6,9,22,0.96);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.045);
+  transform: rotateY(-7deg) rotateZ(-2deg);
+  transition:
+    transform 0.55s cubic-bezier(.22,1,.36,1),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.ar-service-card:nth-child(even) {
+  transform: rotateY(7deg) rotateZ(2deg) translateY(20px);
+}
+
+.ar-service-card:hover {
+  z-index: 5;
+  transform: translateY(-15px) rotateY(0) rotateZ(0) scale(1.035);
+  border-color: rgba(0,163,255,0.55);
+  box-shadow:
+    0 30px 70px rgba(0,0,0,0.5),
+    0 0 35px rgba(0,102,255,0.13),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* ─── Image ─── */
+
+.ar-service-image {
+  position: relative;
+  width: 100%;
+  height: 205px;
+  overflow: hidden;
+  background: #050810;
+}
+
+.ar-service-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(.22,1,.36,1);
+}
+
+.ar-service-card:hover .ar-service-image img {
+  transform: scale(1.08);
+}
+
+.ar-service-image-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(3,8,24,0.12),
+    transparent 35%,
+    rgba(5,12,31,0.92)
+  );
+}
+
+.ar-service-number {
+  position: absolute;
+  top: 17px;
+  left: 19px;
+  z-index: 2;
+  font-family: var(--font-space-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: #fff;
+}
+
+.ar-service-arrow {
+  position: absolute;
+  right: 17px;
+  bottom: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(0,163,255,0.4);
+  border-radius: 50%;
+  color: #00A3FF;
+  background: rgba(4,7,16,0.55);
+  backdrop-filter: blur(12px);
+  font-size: 1.1rem;
+}
+
+/* ─── Card Content ─── */
+
+.ar-service-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 19px 21px 22px;
+}
+
+.ar-service-subtitle {
+  display: block;
+  margin-bottom: 9px;
+  font-family: var(--font-space-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #0066FF;
+}
+
+.ar-service-content h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-syne);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  color: rgba(255,255,255,0.92);
+}
+
+.ar-service-content p {
+  min-height: 75px;
+  margin: 0;
+  font-family: var(--font-space-mono);
+  font-size: 0.57rem;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  color: rgba(255,255,255,0.38);
+}
+
+/* ─── Tags ─── */
+
+.ar-service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 17px;
+}
+
+.ar-service-tags span {
+  padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.025);
+  color: rgba(255,255,255,0.4);
+  font-family: var(--font-space-mono);
+  font-size: 0.48rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+}
+
+.ar-service-tags span:hover {
+  color: rgba(255,255,255,0.9);
+  border-color: rgba(0,102,255,0.4);
+  background: rgba(0,102,255,0.08);
+}
+
+/* ─── Bottom Footer ─── */
+
+.ar-services-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  width: 90%;
+  max-width: 1320px;
+  margin: 35px auto 0;
+  padding-top: 25px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.ar-services-counter,
+.ar-services-caption {
+  font-family: var(--font-space-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.25);
+  white-space: nowrap;
+}
+
+.ar-services-progress {
+  position: relative;
+  flex: 1;
+  max-width: 180px;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.08);
+}
+
+.ar-services-progress span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #0066FF,
+    #00A3FF,
+    #00D4FF
+  );
+  box-shadow: 0 0 12px #00A3FF;
+}
+
+.ar-services-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border: 1px solid rgba(0,102,255,0.35);
+  color: rgba(255,255,255,0.55);
+  background: rgba(0,102,255,0.035);
+  font-family: var(--font-space-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.ar-services-cta span {
+  color: #00A3FF;
+  font-size: 1rem;
+}
+
+.ar-services-cta:hover {
+  color: #fff;
+  border-color: rgba(0,163,255,0.65);
+  background: rgba(0,102,255,0.1);
+  box-shadow: 0 0 25px rgba(0,102,255,0.12);
+  transform: translateY(-3px);
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 768px) {
+  .ar-services {
+    padding: 90px 0 50px;
+  }
+
+  .ar-services-heading {
+    margin-bottom: 35px;
+  }
+
+  .ar-services-heading-title {
+    font-size: clamp(2.2rem, 9vw, 3.2rem);
+  }
+
+  .ar-moodboard {
+    padding: 20px 0 35px;
+  }
+
+  .ar-moodboard-track {
+    gap: 16px;
+    animation-duration: 55s;
+  }
+
+  .ar-service-card {
+    flex-basis: 265px;
+    height: 430px;
+    transform: none;
+  }
+
+  .ar-service-card:nth-child(even) {
+    transform: translateY(12px);
+  }
+
+  .ar-service-image {
+    height: 185px;
+  }
+
+  .ar-services-bottom {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ar-services-progress {
+    display: none;
+  }
+
+  .ar-services-caption {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .ar-services-heading {
+    padding: 0 6%;
+  }
+
+  .ar-service-card {
+    flex-basis: 250px;
+  }
+
+  .ar-services-cta {
+    font-size: 0.48rem;
+    padding: 11px 15px;
+  }
+}
+
+/* ─── Accessibility ─── */
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-moodboard-track {
+    animation: none;
+  }
+
+  .ar-service-card,
+  .ar-service-image img {
+    transition: none;
+  }
+}
+
+/* Puntatore del mouse visibile anche in Zen Particles */

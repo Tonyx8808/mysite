@@ -1,274 +1,196 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
-import Image from 'next/image'
-import { label } from 'framer-motion/client'
+
+import { useEffect, useState } from 'react'
+import type { MouseEvent } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 
 const NAV_LINKS = [
-  { href: '#home', label: 'Home' },
-  { href: '#about', label: 'About' },
-  { href: '#services', label: 'Servizi' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#contact', label: 'Contatti' },
-  {href: '#projects', label:'Progetti'},
+  { href: '/#home', label: 'Home', description: "Torna all'inizio" },
+  { href: '/#about', label: 'About', description: 'Chi sono' },
+  { href: '/#services', label: 'Servizi', description: 'Cosa posso fare' },
+  { href: '/#skills', label: 'Skills', description: 'Competenze tecniche' },
+  { href: '/zen-particles', label: 'AI Experience', description: 'Interazione 3D con le mani' },
+  { href: '/contatti', label: 'Contatti', description: 'Parliamo del tuo progetto' },
 ]
 
+const EASE = [0.76, 0, 0.24, 1] as const
+
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [visible, setVisible] = useState(false)
-  const [active, setActive] = useState('#home')
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [now, setNow] = useState<Date | null>(null)
 
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(true), 2600)
-    const handler = () => setScrolled(window.scrollY > 60)
-    window.addEventListener('scroll', handler, { passive: true })
+    const tick = () => setNow(new Date())
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+
+    window.addEventListener('keydown', onKey)
     return () => {
-      window.removeEventListener('scroll', handler)
-      clearTimeout(timer)
+      window.removeEventListener('keydown', onKey)
     }
   }, [])
 
-  const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault()
-    setActive(href)
-    setMobileMenuOpen(false)
-    const target = document.querySelector(href)
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [open])
+
+  const go = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    setOpen(false)
+
+    const hash = href.split('#')[1]
+    if (!hash || window.location.pathname !== '/') return
+
+    const target = document.getElementById(hash)
+    if (!target) return
+
+    event.preventDefault()
+    window.history.replaceState(null, '', href)
+    window.setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 350)
   }
+
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    now
+      ? new Intl.DateTimeFormat('it-IT', { ...options, timeZone: 'Europe/Rome' }).format(now)
+      : '—'
 
   return (
     <>
       <style>{`
-        .nav-link {
-          position: relative;
-          font-family: var(--font-space-mono);
-          font-size: 0.75rem;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: rgba(180, 200, 255, 0.55);
-          text-decoration: none;
-          transition: color 0.25s ease;
-          padding-bottom: 2px;
+        .nv-toggle {
+          position: fixed; top: 18px; right: 28px; z-index: 80;
+          display: flex; align-items: center; gap: 14px;
+          height: 54px; padding: 0 26px;
+          border: 1px solid transparent; border-radius: 999px;
+          background:
+            linear-gradient(#08101f, #08101f) padding-box,
+            linear-gradient(110deg, #32d5ff, #398cff, #a276ff) border-box;
+          box-shadow: 0 0 26px rgba(0, 102, 255, .35);
+          color: #fff; font: 700 .9rem var(--font-syne), sans-serif;
+          cursor: pointer; transition: box-shadow .25s, transform .25s;
         }
-        .nav-link::after {
-          content: '';
-          position: absolute;
-          bottom: -2px;
-          left: 0;
-          width: 0;
-          height: 1px;
-          background: linear-gradient(90deg, #0066FF, #00A3FF);
-          transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        .nv-toggle:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(0, 163, 255, .65); }
+        .nv-icon { position: relative; width: 20px; height: 8px; }
+        .nv-icon i {
+          position: absolute; left: 0; width: 100%; height: 1.5px;
+          background: currentColor; transition: transform .35s, top .35s;
         }
-        .nav-link:hover,
-        .nav-link.active {
-          color: #ffffff;
-        }
-        .nav-link:hover::after,
-        .nav-link.active::after {
-          width: 100%;
-        }
-        .nav-link.active {
-          color: rgba(130, 180, 255, 0.9);
-        }
+        .nv-icon i:first-child { top: 0; }
+        .nv-icon i:last-child { top: 7px; }
+        .is-open .nv-icon i:first-child { top: 3.5px; transform: rotate(45deg); }
+        .is-open .nv-icon i:last-child { top: 3.5px; transform: rotate(-45deg); }
 
-        .nav-cta {
-          position: relative;
-          font-family: var(--font-space-mono);
-          font-size: 0.72rem;
-          letter-spacing: 0.08em;
-          color: #ffffff;
-          background: linear-gradient(135deg, #0055DD 0%, #0099EE 100%);
-          border: 1px solid rgba(0, 150, 255, 0.4);
-          padding: 0.45rem 1.3rem;
-          border-radius: 100px;
-          text-decoration: none;
-          transition: transform 0.25s cubic-bezier(0.16,1,0.3,1),
-                      box-shadow 0.25s ease,
-                      border-color 0.25s ease;
-          box-shadow: 0 0 16px rgba(0, 100, 255, 0.3), inset 0 1px 0 rgba(255,255,255,0.1);
-          white-space: nowrap;
+        .nv-backdrop {
+          position: fixed; inset: 0; z-index: 60;
+          background: rgba(0, 0, 0, .58); backdrop-filter: blur(5px);
         }
-        .nav-cta:hover {
-          transform: translateY(-2px) scale(1.03);
-          box-shadow: 0 6px 32px rgba(0, 102, 255, 0.55), inset 0 1px 0 rgba(255,255,255,0.15);
-          border-color: rgba(0, 180, 255, 0.7);
+        .nv-menu {
+          position: fixed; top: 0; right: 0; z-index: 70;
+          width: min(440px, 100vw); height: 100dvh; box-sizing: border-box;
+          overflow-y: auto; display: flex; flex-direction: column;
+          padding: 96px 38px 24px;
+          border-left: 1px solid rgba(0, 163, 255, .2);
+          background:
+            radial-gradient(ellipse at 85% 12%, rgba(0, 102, 255, .16), transparent 45%),
+            linear-gradient(145deg, #0d1225, #050812);
+          box-shadow: -25px 0 80px rgba(0, 0, 0, .45);
         }
-        .nav-cta:active {
-          transform: translateY(0) scale(0.98);
+        .nv-links { flex: 1; display: flex; flex-direction: column; }
+        .nv-link {
+          flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 7px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, .09);
+          color: #f0f4ff; text-decoration: none; transition: padding .3s, border-color .3s;
         }
+        .nv-link:hover { padding-left: 8px; border-color: rgba(0, 163, 255, .5); }
+        .nv-label {
+          font: 800 clamp(1.25rem, 3.4vh, 1.7rem)/1.1 var(--font-syne), sans-serif;
+          text-transform: uppercase; letter-spacing: -.045em; transition: color .3s;
+        }
+        .nv-link:hover .nv-label { color: #00a3ff; }
+        .nv-desc {
+          margin-top: 4px; font: .55rem var(--font-space-mono), monospace;
+          color: rgba(192, 200, 216, .5);
+        }
+        .nv-foot {
+          padding-top: 15px; margin-top: 12px;
+          border-top: 1px solid rgba(255, 255, 255, .12);
+          font: .6rem var(--font-space-mono), monospace; color: rgba(192, 200, 216, .7);
+        }
+        .nv-clock { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .nv-clock strong {
+          font-size: 1.2rem; font-weight: 400; color: #00a3ff;
+          letter-spacing: .08em; font-variant-numeric: tabular-nums;
+        }
+        .nv-date { text-transform: capitalize; }
+        .nv-toggle:focus-visible,
+        .nv-link:focus-visible { outline: 2px solid #00a3ff; outline-offset: 4px; }
 
-        .navbar-inner {
-          transition:
-            padding 0.4s cubic-bezier(0.16,1,0.3,1),
-            height 0.4s cubic-bezier(0.16,1,0.3,1);
-        }
-        .navbar-inner.scrolled {
-          padding-top: 0.55rem;
-          padding-bottom: 0.55rem;
-        }
-        .navbar-inner.expanded {
-          padding-top: 1rem;
-          padding-bottom: 1rem;
-        }
-
-        .logo-wrap {
-          transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16,1,0.3,1);
-        }
-        .logo-wrap:hover {
-          opacity: 0.85;
-        }
-        .nav-menu-toggle {
-          display: none;
-          align-items: center;
-          justify-content: center;
-          gap: 0.24rem;
-          flex-direction: column;
-          width: 2.35rem;
-          height: 2.35rem;
-          border: 1px solid rgba(0, 150, 255, 0.3);
-          border-radius: 999px;
-          background: rgba(255,255,255,0.04);
-          cursor: pointer;
-          padding: 0;
-        }
-        .nav-menu-toggle span {
-          width: 1rem;
-          height: 1px;
-          background: var(--white);
-          display: block;
-          transition: transform 0.25s ease, opacity 0.25s ease;
-        }
-        .nav-menu-toggle[aria-expanded='true'] span:nth-child(1) {
-          transform: translateY(4px) rotate(45deg);
-        }
-        .nav-menu-toggle[aria-expanded='true'] span:nth-child(2) {
-          opacity: 0;
-        }
-        .nav-menu-toggle[aria-expanded='true'] span:nth-child(3) {
-          transform: translateY(-4px) rotate(-45deg);
-        }
-        .nav-links {
-          display: flex;
-          list-style: none;
-          gap: 2.5rem;
-          margin: 0;
-          padding: 0;
-          align-items: center;
-        }
-        @media (max-width: 900px) {
-          .nav-links {
-            display: none;
-            position: absolute;
-            top: calc(100% + 0.7rem);
-            right: 5%;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0.9rem;
-            padding: 1rem 1.1rem;
-            border-radius: 1rem;
-            border: 1px solid rgba(0, 102, 255, 0.18);
-            background: rgba(5, 7, 18, 0.97);
-            box-shadow: 0 18px 40px rgba(0,0,0,0.35);
-            min-width: min(220px, 78vw);
-          }
-          .nav-links.open {
-            display: flex;
-          }
-          .nav-menu-toggle {
-            display: inline-flex;
-          }
-          .nav-cta--desktop {
-            display: none;
-          }
+        @media (max-width: 600px) {
+          .nv-toggle { top: 14px; right: 16px; }
+          .nv-menu { padding: 86px 26px 20px; }
         }
       `}</style>
 
-      <nav
-        style={{
-          position: 'fixed',
-          top: 0, left: 0, right: 0,
-          zIndex: 1000,
-          background: scrolled
-            ? 'rgba(5, 7, 18, 0.97)'
-            : 'rgba(6, 9, 20, 0.72)',
-          backdropFilter: 'blur(32px)',
-          WebkitBackdropFilter: 'blur(32px)',
-          borderBottom: `1px solid ${scrolled ? 'rgba(0, 102, 255, 0.2)' : 'rgba(0, 102, 255, 0.08)'}`,
-          transform: visible ? 'translateY(0)' : 'translateY(-100%)',
-          transition: 'transform 0.7s cubic-bezier(0.16,1,0.3,1), background 0.4s, border-color 0.4s, box-shadow 0.4s',
-          boxShadow: scrolled ? '0 4px 48px rgba(0,0,0,0.6)' : 'none',
-        }}
+      <button
+        type="button"
+        className={`nv-toggle ${open ? 'is-open' : ''}`}
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="nv-menu"
       >
-        <div
-          className={`navbar-inner ${scrolled ? 'scrolled' : 'expanded'}`}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: scrolled ? '0.55rem clamp(1rem, 4vw, 5%)' : '1rem clamp(1rem, 4vw, 5%)',
-            position: 'relative',
-          }}
-        >
-          {/* Logo */}
-          <a
-            href="#home"
-            onClick={(e) => handleScroll(e, '#home')}
-            className="logo-wrap"
-            style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
-          >
-            <Image
-              src="/logo.png"
-              alt="Antonio Russo"
-              width={120}
-              height={40}
-              style={{
-                objectFit: 'contain',
-                height: scrolled ? '28px' : '38px',
-                width: 'auto',
-                transition: 'height 0.4s cubic-bezier(0.16,1,0.3,1)',
-              }}
-              priority
-            />
-          </a>
+        {open ? 'Chiudi' : 'Menu'}
+        <span className="nv-icon" aria-hidden="true"><i /><i /></span>
+      </button>
 
-          <button
-            type="button"
-            className="nav-menu-toggle"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-expanded={mobileMenuOpen}
-            aria-label="Apri menu"
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="backdrop"
+            className="nv-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(false)}
+          />
+        )}
+        {open && (
+          <motion.aside
+            key="menu"
+            id="nv-menu"
+            className="nv-menu"
+            initial={{ x: '105%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '105%' }}
+            transition={{ duration: 0.75, ease: EASE }}
           >
-            <span />
-            <span />
-            <span />
-          </button>
-
-          {/* Nav Links */}
-          <ul className={`nav-links${mobileMenuOpen ? ' open' : ''}`}>
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={(e) => handleScroll(e, link.href)}
-                  className={`nav-link${active === link.href ? ' active' : ''}`}
-                >
-                  {link.label}
+            <nav className="nv-links" aria-label="Navigazione principale">
+              {NAV_LINKS.map((link) => (
+                <a key={link.href} href={link.href} className="nv-link" onClick={(e) => go(e, link.href)}>
+                  <span className="nv-label">{link.label}</span>
+                  <span className="nv-desc">{link.description}</span>
                 </a>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </nav>
 
-          {/* CTA */}
-          <a
-            href="#contact"
-            onClick={(e) => handleScroll(e, '#contact')}
-            className="nav-cta nav-cta--desktop"
-          >
-            Contattami →
-          </a>
-        </div>
-      </nav>
+            <footer className="nv-foot">
+              <div className="nv-clock">
+                <span>ORA LOCALE · ITALIA</span>
+                <strong>{format({ hour: '2-digit', minute: '2-digit', second: '2-digit' })}</strong>
+              </div>
+              <div className="nv-date">
+                {format({ weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
+              </div>
+            </footer>
+          </motion.aside>
+        )}
+      </AnimatePresence>
     </>
   )
 }

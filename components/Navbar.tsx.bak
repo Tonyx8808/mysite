@@ -1,0 +1,555 @@
+
+'use client'
+
+import { useEffect, useState } from 'react'
+import type { MouseEvent } from 'react'
+import Image from 'next/image'
+import { AnimatePresence, motion } from 'framer-motion'
+
+const NAV_LINKS = [
+  { href: '#home', label: 'Home', description: "Torna all'inizio" },
+  { href: '#about', label: 'About', description: 'Chi sono' },
+  { href: '#services', label: 'Servizi', description: 'Cosa posso fare' },
+  { href: '#skills', label: 'Skills', description: 'Competenze tecniche' },
+  { href: '/zen-particles', label: 'AI Experience', description: 'Interazione 3D con le mani' },
+  { href: '#contact', label: 'Contatti', description: 'Parliamo del tuo progetto' },
+]
+
+function TextRoll({ children }: { children: string }) {
+  const letters = children.split('')
+
+  return (
+    <motion.span
+      className="ar-text-roll"
+      initial="initial"
+      whileHover="hovered"
+      aria-label={children}
+    >
+      <span className="ar-text-line">
+        {letters.map((letter, i) => (
+          <motion.span
+            key={`top-${i}`}
+            className="ar-letter"
+            variants={{
+              initial: { y: '0%' },
+              hovered: { y: '-100%' },
+            }}
+            transition={{
+              duration: 0.32,
+              ease: 'easeInOut',
+              delay: i * 0.025,
+            }}
+          >
+            {letter === ' ' ? '\u00A0' : letter}
+          </motion.span>
+        ))}
+      </span>
+
+      <span className="ar-text-line ar-text-bottom">
+        {letters.map((letter, i) => (
+          <motion.span
+            key={`bottom-${i}`}
+            className="ar-letter"
+            variants={{
+              initial: { y: '100%' },
+              hovered: { y: '0%' },
+            }}
+            transition={{
+              duration: 0.32,
+              ease: 'easeInOut',
+              delay: i * 0.025,
+            }}
+          >
+            {letter === ' ' ? '\u00A0' : letter}
+          </motion.span>
+        ))}
+      </span>
+    </motion.span>
+  )
+}
+
+export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [now, setNow] = useState<Date | null>(null)
+
+  useEffect(() => {
+    const updateClock = () => setNow(new Date())
+
+    updateClock()
+    const interval = window.setInterval(updateClock, 1000)
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : ''
+
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
+
+  const handleNavigation = (
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (href.startsWith('/')) {
+      setMenuOpen(false)
+      return
+    }
+
+    event.preventDefault()
+    setMenuOpen(false)
+
+    const target = document.querySelector(href)
+
+    if (target) {
+      window.history.replaceState(null, '', href)
+
+      window.setTimeout(() => {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        })
+      }, 350)
+    }
+  }
+
+  const formattedDate = now
+    ? new Intl.DateTimeFormat('it-IT', {
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Europe/Rome',
+      }).format(now)
+    : 'Caricamento data...'
+
+  const formattedTime = now
+    ? new Intl.DateTimeFormat('it-IT', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        timeZone: 'Europe/Rome',
+      }).format(now)
+    : '--:--:--'
+
+  return (
+    <>
+      <style>{`
+.ar-logo-trigger {
+  position: fixed;
+  top: 18px;
+  right: 28px;
+  z-index: 80;
+
+  width: 76px;
+  height: 76px;
+  padding: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1.5px solid rgba(0, 163, 255, .8);
+  border-radius: 50%;
+
+  background:
+    radial-gradient(circle at 35% 25%,
+      rgba(54, 200, 244, .2),
+      rgba(8, 13, 28, .96) 70%);
+
+  box-shadow:
+    0 0 10px rgba(0, 163, 255, .45),
+    0 0 25px rgba(0, 102, 255, .3),
+    inset 0 0 12px rgba(0, 163, 255, .2);
+
+  cursor: pointer;
+  animation: ar-logo-pulse 2.8s ease-in-out infinite;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.ar-logo-trigger:hover {
+  transform: scale(1.1);
+  box-shadow:
+    0 0 15px rgba(0, 163, 255, .8),
+    0 0 40px rgba(0, 163, 255, .55),
+    inset 0 0 18px rgba(0, 163, 255, .3);
+}
+
+@keyframes ar-logo-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 8px rgba(0, 163, 255, .35),
+      0 0 18px rgba(0, 102, 255, .2),
+      inset 0 0 8px rgba(0, 163, 255, .12);
+  }
+
+  50% {
+    box-shadow:
+      0 0 16px rgba(0, 163, 255, .8),
+      0 0 38px rgba(0, 102, 255, .5),
+      0 0 55px rgba(0, 163, 255, .2),
+      inset 0 0 16px rgba(0, 163, 255, .3);
+  }
+}
+}
+
+        .ar-logo-trigger:focus-visible {
+          outline: 2px solid #00A3FF;
+          outline-offset: 5px;
+        }
+
+        @keyframes ar-logo-pulse {
+          0%, 100% {
+            box-shadow: 0 0 8px rgba(0,102,255,.12);
+            border-color: rgba(0,163,255,.2);
+          }
+          50% {
+            box-shadow: 0 0 18px rgba(0,163,255,.3), 0 0 30px rgba(0,102,255,.12);
+            border-color: rgba(0,163,255,.5);
+          }
+        }
+
+        .ar-menu-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 45;
+          background: rgba(0,0,0,.58);
+          backdrop-filter: blur(5px);
+        }
+
+        .ar-side-menu {
+          position: fixed;
+          z-index: 50;
+          top: 0;
+          right: 0;
+          width: min(440px, 100vw);
+          height: 100vh;
+          height: 100dvh;
+          box-sizing: border-box;
+          padding: 88px 38px 24px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          overflow: visible;
+          background:
+            radial-gradient(ellipse at 85% 12%, rgba(0,102,255,.16), transparent 45%),
+            linear-gradient(145deg, rgba(13,18,37,.99), rgba(5,8,18,.99));
+          border-left: 1px solid rgba(0,163,255,.2);
+          box-shadow: -25px 0 80px rgba(0,0,0,.45);
+          backdrop-filter: blur(30px) saturate(150%);
+          -webkit-backdrop-filter: blur(30px) saturate(150%);
+        }
+
+        .ar-menu-curve {
+          position: absolute;
+          top: 0;
+          left: -56px;
+          width: 57px;
+          height: 100%;
+          pointer-events: none;
+          z-index: -1;
+        }
+
+        .ar-menu-top-line {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 2px;
+          background: linear-gradient(90deg, transparent, #0066FF, #00A3FF, transparent);
+          box-shadow: 0 0 18px rgba(0,163,255,.35);
+        }
+
+        .ar-menu-heading {
+          font-family: var(--font-space-mono);
+          font-size: .58rem;
+          letter-spacing: .28em;
+          text-transform: uppercase;
+          color: rgba(192,200,216,.5);
+          padding-bottom: 12px;
+          border-bottom: 1px solid rgba(255,255,255,.1);
+          margin-bottom: 8px;
+        }
+
+        .ar-menu-list {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          min-height: 0;
+        }
+
+        .ar-menu-item {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          justify-content: center;
+          min-height: 0;
+          padding: 7px 0;
+          border-bottom: 1px solid rgba(255,255,255,.09);
+          color: #F0F4FF;
+          text-decoration: none;
+          transition: border-color .3s ease, padding-left .3s ease;
+        }
+
+        .ar-menu-item:hover {
+          border-color: rgba(0,163,255,.5);
+          padding-left: 8px;
+        }
+
+        .ar-menu-number {
+          font-family: var(--font-space-mono);
+          font-size: .55rem;
+          letter-spacing: .15em;
+          color: #00A3FF;
+          margin-bottom: 5px;
+        }
+
+        .ar-text-roll {
+          position: relative;
+          display: block;
+          width: fit-content;
+          max-width: 100%;
+          overflow: hidden;
+          font-family: var(--font-syne);
+          font-size: clamp(1.25rem, 2vw, 1.7rem);
+          font-weight: 800;
+          line-height: 1.08;
+          letter-spacing: -.045em;
+          text-transform: uppercase;
+        }
+
+        .ar-text-line {
+          display: block;
+          white-space: nowrap;
+        }
+
+        .ar-text-bottom {
+          position: absolute;
+          inset: 0;
+          color: #00A3FF;
+        }
+
+        .ar-letter {
+          display: inline-block;
+        }
+
+        .ar-menu-description {
+          margin-top: 4px;
+          font-family: var(--font-space-mono);
+          font-size: .52rem;
+          letter-spacing: .06em;
+          color: rgba(192,200,216,.48);
+        }
+
+        .ar-menu-footer {
+          flex-shrink: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 9px;
+          padding-top: 15px;
+          margin-top: 12px;
+          border-top: 1px solid rgba(255,255,255,.12);
+        }
+
+        .ar-menu-clock {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+
+        .ar-menu-clock-label {
+          font-family: var(--font-space-mono);
+          font-size: .55rem;
+          letter-spacing: .16em;
+          text-transform: uppercase;
+          color: rgba(192,200,216,.45);
+        }
+
+        .ar-menu-clock-time {
+          font-family: var(--font-space-mono);
+          font-size: 1.2rem;
+          letter-spacing: .08em;
+          color: #00A3FF;
+          text-shadow: 0 0 15px rgba(0,163,255,.35);
+          font-variant-numeric: tabular-nums;
+        }
+
+        .ar-menu-date {
+          font-family: var(--font-space-mono);
+          font-size: .6rem;
+          letter-spacing: .06em;
+          text-transform: capitalize;
+          color: rgba(192,200,216,.7);
+        }
+
+        .ar-menu-signature {
+          display: flex;
+          justify-content: space-between;
+          gap: 10px;
+          font-family: var(--font-space-mono);
+          font-size: .52rem;
+          letter-spacing: .1em;
+          text-transform: uppercase;
+          color: rgba(192,200,216,.35);
+        }
+
+        .ar-menu-signature span:last-child {
+          color: #00A3FF;
+        }
+
+        @media (max-width: 600px) {
+          .ar-logo-trigger {
+            top: 14px;
+            right: 16px;
+          }
+
+          .ar-side-menu {
+            width: min(390px, 100vw);
+            padding: 82px 26px 20px;
+          }
+
+          .ar-text-roll {
+            font-size: clamp(1.35rem, 6vw, 1.65rem);
+          }
+        }
+
+        @media (max-height: 720px) {
+          .ar-side-menu {
+            padding-top: 76px;
+            padding-bottom: 14px;
+          }
+
+          .ar-menu-item {
+            padding: 4px 0;
+          }
+
+          .ar-menu-description {
+            margin-top: 2px;
+          }
+
+          .ar-menu-footer {
+            gap: 5px;
+            padding-top: 9px;
+            margin-top: 7px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .ar-logo-trigger {
+            animation: none !important;
+            transition: none !important;
+          }
+        }
+      `}</style>
+
+      {/* Logo indipendente: nessuna barra superiore */}
+      <button
+        type="button"
+        className="ar-logo-trigger"
+        onClick={() => setMenuOpen((open) => !open)}
+        aria-label={menuOpen ? 'Chiudi navigazione' : 'Apri navigazione'}
+        aria-expanded={menuOpen}
+        aria-controls="ar-side-navigation"
+      >
+        <Image
+          src="/logo.png"
+          alt="Antonio Russo"
+          width={52}
+          height={52}
+          priority
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+          }}
+        />
+      </button>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              className="ar-menu-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: .3 }}
+              onClick={() => setMenuOpen(false)}
+            />
+
+            <motion.aside
+              id="ar-side-navigation"
+              className="ar-side-menu"
+              initial={{ x: '105%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '105%' }}
+              transition={{
+                duration: .75,
+                ease: [0.76, 0, 0.24, 1],
+              }}
+              aria-label="Navigazione principale"
+            >
+              <div className="ar-menu-top-line" />
+
+            
+
+              <div className="ar-menu-heading">
+                AR // Navigazione
+              </div>
+
+              <nav className="ar-menu-list">
+                {NAV_LINKS.map((link, index) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="ar-menu-item"
+                    onClick={(event) => handleNavigation(event, link.href)}
+                  >
+                    <span className="ar-menu-number">
+                      0{index + 1} / 0{NAV_LINKS.length}
+                    </span>
+
+                    <TextRoll>{link.label}</TextRoll>
+
+                    <span className="ar-menu-description">
+                      {link.description}
+                    </span>
+                  </a>
+                ))}
+              </nav>
+
+              <footer className="ar-menu-footer">
+                <div className="ar-menu-clock">
+                  <span className="ar-menu-clock-label">Ora locale · Italia</span>
+                  <span className="ar-menu-clock-time">{formattedTime}</span>
+                </div>
+
+                <div className="ar-menu-date">
+                  {formattedDate}
+                </div>
+
+                <div className="ar-menu-signature">
+                  <span>Antonio Russo © 2026</span>
+                  <span>ARUSSO DEV</span>
+                </div>
+              </footer>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}

@@ -9,10 +9,9 @@ import Marquee from '@/components/Marquee'
 import AboutSection from '@/components/AboutSection'
 import ServicesSection from '@/components/ServicesSection'
 import SkillsSection from '@/components/SkillsSection'
+import AIExperienceSection from '@/components/AIExperienceSection'
 import QuoteSection from '@/components/QuoteSection'
-import ContactSection from '@/components/ContactSection'
 import Footer from '@/components/Footer'
-import ProjectsSection from '@/components/Projectssection'
 import CookieBanner from '@/components/CookieBanner'
 
 import {
@@ -65,9 +64,8 @@ export default function Home() {
           <AboutSection />
           <ServicesSection />
           <SkillsSection />
-          <ProjectsSection />
+          <AIExperienceSection />
           <QuoteSection />
-          <ContactSection />
         </main>
 
         <Footer />

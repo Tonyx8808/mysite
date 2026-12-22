@@ -84,7 +84,6 @@ export default function HeroScroll() {
   const heroTextRef = useRef<HTMLDivElement>(null)
   const bigTextRef  = useRef<HTMLDivElement>(null)
   const barRef      = useRef<HTMLDivElement>(null)
-  const pctRef      = useRef<HTMLSpanElement>(null)
 
   const currentFrame = useRef(0)
   const rafRef       = useRef<number | null>(null)
@@ -153,7 +152,7 @@ export default function HeroScroll() {
         }
 
         if (barRef.current) barRef.current.style.transform = `scaleX(${prog})`
-        if (pctRef.current) pctRef.current.textContent = (prog * 100).toFixed(1) + '%'
+      
 
         const next = new Set<string>()
         DIALOGUES.forEach(d => { if (prog >= d.show && prog <= d.hide) next.add(d.id) })
@@ -317,16 +316,8 @@ export default function HeroScroll() {
           }}>Portfolio — Front-End Designer</span>
         </div>
 
-        {/* Top right readout */}
-        <div className="hero-hud-label" style={{
-          pointerEvents: 'none',
-          position: 'absolute', right: '2.5rem', top: '5.5rem', zIndex: 10,
-          alignItems: 'center', gap: '0.75rem',
-        }}>
-          <span style={{ fontFamily: 'var(--font-space-mono)', fontSize: '0.62rem', letterSpacing: '0.32em', textTransform: 'uppercase', color: 'var(--muted)' }}>Output</span>
-          <span ref={pctRef} style={{ fontFamily: 'var(--font-space-mono)', fontSize: '0.62rem', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#00A3FF' }}>0.0%</span>
-          <span style={{ display: 'inline-block', width: '6px', height: '6px', background: '#0066FF', borderRadius: '50%', boxShadow: '0 0 8px rgba(0,102,255,0.9)' }} />
-        </div>
+      
+   
 
         {/* Hero text — fades on scroll */}
         <div ref={heroTextRef} className="hero-bottom-area" style={{

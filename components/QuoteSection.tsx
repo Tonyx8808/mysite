@@ -1,95 +1,90 @@
 'use client'
 
+import { useRef } from 'react'
+import { motion, useScroll, useTransform, MotionValue } from 'framer-motion'
+
+const QUOTE = 'Creo siti che respirano, scorrono e raccontano storie.'
+
+const PILLARS = [
+  { title: 'Respirano', body: 'Spazi ariosi, gerarchie chiare e una tipografia che lascia parlare i contenuti.' },
+  { title: 'Scorrono', body: 'Animazioni fluide che accompagnano lo sguardo, senza rallentare la navigazione.' },
+  { title: 'Raccontano', body: 'Ogni sezione ha un ruolo: presenta chi sei, mostra cosa fai e invita a contattarti.' },
+]
+
+function Word({ children, progress, range }: {
+  children: string
+  progress: MotionValue<number>
+  range: [number, number]
+}) {
+  const opacity = useTransform(progress, range, [0.14, 1])
+  return <motion.span style={{ opacity }}>{children} </motion.span>
+}
+
 export default function QuoteSection() {
+  const ref = useRef<HTMLQuoteElement>(null)
+  // le parole si accendono mentre si scorre
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'end 0.55'] })
+  const words = QUOTE.split(' ')
+
   return (
-    <section style={{
-      background: 'var(--navy)',
-      padding: 'clamp(48px, 8vw, 80px) clamp(1.25rem, 6%, 8%)',
-      borderTop: '1px solid rgba(0,102,255,0.12)',
-      borderBottom: '1px solid rgba(0,102,255,0.12)',
-    }}>
+    <section className="qt">
       <style>{`
-        @media (max-width: 480px) {
-          .quote-section-line { height: 40px !important; }
-          .quote-section-text { font-size: 1.15rem !important; letter-spacing: -0.2px !important; }
-          .quote-section-author { font-size: 0.62rem !important; }
+        .qt {
+          position: relative; padding: clamp(90px, 12vw, 170px) 6%; color: #f4f7ff;
+          background: radial-gradient(ellipse at 50% 30%, rgba(0, 102, 255, .18), transparent 60%), var(--navy);
         }
-        @media (min-width: 481px) and (max-width: 768px) {
-          .quote-section-line { height: 52px !important; }
-          .quote-section-text { font-size: 1.35rem !important; }
+        .qt blockquote {
+          max-width: 1100px; margin: 0 auto; text-align: center; text-wrap: balance;
+          font: 800 clamp(2.1rem, 5.6vw, 5rem)/1.08 var(--font-syne), sans-serif;
+          letter-spacing: -.05em;
         }
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .quote-section-text { font-size: 1.75rem !important; }
+        .qt-intro {
+          max-width: 640px; margin: 32px auto 0; text-align: center;
+          color: rgba(215, 228, 255, .7);
+          font: 1rem/1.85 var(--font-syne), sans-serif;
         }
+        .qt-grid {
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px;
+          max-width: 1100px; margin: 80px auto 0;
+        }
+        .qt-grid div { padding-top: 24px; border-top: 1px solid rgba(80, 160, 255, .3); }
+        .qt-grid h3 {
+          width: fit-content; margin: 0 0 10px; color: transparent;
+          font: 800 1.7rem var(--font-syne), sans-serif;
+          background: linear-gradient(100deg, #32d5ff, #398cff 50%, #a276ff);
+          -webkit-background-clip: text; background-clip: text;
+        }
+        .qt-grid p {
+          margin: 0; color: rgba(215, 228, 255, .66);
+          font: .9rem/1.75 var(--font-syne), sans-serif;
+        }
+        @media (max-width: 760px) { .qt-grid { grid-template-columns: 1fr; gap: 28px; margin-top: 56px; } }
       `}</style>
 
-      <div className="reveal-3d" style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 'clamp(1.25rem, 3vw, 2rem)',
-        maxWidth: '820px',
-        margin: '0 auto',
-        padding: '0 clamp(0.5rem, 2vw, 1rem)',
-      }}>
+      <blockquote ref={ref}>
+        {words.map((word, i) => (
+          <Word
+            key={i}
+            progress={scrollYProgress}
+            range={[i / words.length, (i + 1) / words.length]}
+          >
+            {word}
+          </Word>
+        ))}
+      </blockquote>
 
-        {/* Linea decorativa top */}
-        <div
-          className="quote-section-line"
-          style={{
-            width: '1px',
-            height: '64px',
-            background: 'linear-gradient(to bottom, transparent, rgba(0,102,255,0.6), transparent)',
-            flexShrink: 0,
-          }}
-        />
+      <p className="qt-intro">
+        Un sito non è solo una vetrina: è il primo incontro con chi ti cerca.
+        Unisco design, codice e movimento per renderlo chiaro, veloce e riconoscibile.
+      </p>
 
-        {/* Blockquote */}
-        <blockquote
-          className="blue-text quote-section-text"
-          style={{
-            fontFamily: 'var(--font-syne)',
-            fontSize: 'clamp(1.1rem, 3.5vw, 2.3rem)',
-            fontWeight: 600,
-            textAlign: 'center',
-            lineHeight: 1.45,
-            letterSpacing: '-0.5px',
-            backgroundSize: '200% 100%',
-            margin: 0,
-            padding: '0 clamp(0.5rem, 2vw, 1rem)',
-            wordBreak: 'break-word',
-            hyphens: 'auto',
-          }}
-        >
-          &ldquo;Creo siti che respirano,<br />
-          scorrono e raccontano storie.&rdquo;
-        </blockquote>
-
-        {/* Firma */}
-        <div
-          className="quote-section-author"
-          style={{
-            fontFamily: 'var(--font-space-mono)',
-            fontSize: 'clamp(0.6rem, 1.5vw, 0.72rem)',
-            color: 'var(--chrome-dark)',
-            letterSpacing: '0.2em',
-            textAlign: 'center',
-          }}
-        >
-          — Antonio Russo
-        </div>
-
-        {/* Linea decorativa bottom */}
-        <div
-          className="quote-section-line"
-          style={{
-            width: '1px',
-            height: '64px',
-            background: 'linear-gradient(to bottom, rgba(0,102,255,0.6), transparent)',
-            flexShrink: 0,
-          }}
-        />
-
+      <div className="qt-grid">
+        {PILLARS.map((p) => (
+          <div key={p.title}>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </div>
+        ))}
       </div>
     </section>
   )

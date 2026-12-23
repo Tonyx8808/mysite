@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-const FRAME_COUNT = 240
+const FRAME_COUNT = 176
 const framePath = (i: number) =>
   `/heroimg/ezgif-frame-${String(i).padStart(3, '0')}.jpg`
 
@@ -13,7 +13,7 @@ let   _listeners: Array<(pct: number, done: boolean) => void> = []
 let   _started = false
 let   _done    = false
 
-function subscribePreload(cb: (pct: number, done: boolean) => void) {
+export function subscribePreload(cb: (pct: number, done: boolean) => void) {
   if (_done) { cb(1, true); return () => {} }
 
   _listeners.push(cb)
@@ -72,7 +72,7 @@ const DIALOGUES = [
     id: 'd3', show: 0.62, hide: 0.92,
     code: 'AR // STACK',
     quote: 'Next.js. TypeScript. Tailwind. Il minimo per fare il massimo.',
-    speaker: 'Stack — 2024 / 2025',
+    speaker: 'Il mio stack',
     tag: 'Tech',
     mobileTop: '18%',
   },
@@ -86,6 +86,8 @@ export default function HeroScroll() {
   const barRef      = useRef<HTMLDivElement>(null)
 
   const currentFrame = useRef(0)
+  const targetFrame = useRef(0)
+  const tweenRef = useRef<number | null>(null)
   const rafRef       = useRef<number | null>(null)
 
   const wrapTopRef    = useRef(0)
@@ -133,10 +135,16 @@ export default function HeroScroll() {
         const rawProg  = total <= 0 ? 0 : (scrollY - wrapTopRef.current) / total
         const prog     = Math.min(1, Math.max(0, rawProg))
 
-        const idx = Math.min(FRAME_COUNT - 1, Math.floor(prog * FRAME_COUNT))
-        if (idx !== currentFrame.current && imgRef.current) {
-          currentFrame.current = idx
-          imgRef.current.src   = _frames[idx]
+        targetFrame.current = Math.min(FRAME_COUNT - 1, Math.floor(prog * FRAME_COUNT))
+        if (!tweenRef.current) {
+          const step = () => {
+            const diff = targetFrame.current - currentFrame.current
+            if (!diff || !imgRef.current) { tweenRef.current = null; return }
+            currentFrame.current += Math.sign(diff) * Math.max(1, Math.round(Math.abs(diff) * 0.14))
+            imgRef.current.src = _frames[currentFrame.current]
+            tweenRef.current = requestAnimationFrame(step)
+          }
+          tweenRef.current = requestAnimationFrame(step)
         }
 
         if (heroTextRef.current) {
@@ -156,7 +164,7 @@ export default function HeroScroll() {
 
         const next = new Set<string>()
         DIALOGUES.forEach(d => { if (prog >= d.show && prog <= d.hide) next.add(d.id) })
-        setVisibleCards(next)
+        setVisibleCards(prev => prev.size === next.size && [...next].every(id => prev.has(id)) ? prev : next)
       })
     }
 
@@ -165,12 +173,18 @@ export default function HeroScroll() {
     return () => {
       window.removeEventListener('scroll', onScroll)
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
+      if (tweenRef.current) cancelAnimationFrame(tweenRef.current)
+      tweenRef.current = null
     }
   }, [])
 
   return (
-    <div ref={wrapRef} id="home" style={{ height: '600vh', position: 'relative' }}>
+    <div ref={wrapRef} id="home" style={{ height: 'var(--hero-scroll-height, 320vh)', position: 'relative' }}>
       <style>{`
+        @media (max-width: 767px) {
+          #home { --hero-scroll-height: 300vh; }
+        }
+
         /* ── Desktop dialogue cards ── */
         .hero-card-desktop { display: none; }
         @media (min-width: 768px) {
@@ -185,13 +199,13 @@ export default function HeroScroll() {
 
         /* ── Hero title ── */
         .hero-title {
-          font-size: clamp(2rem, 13vw, 7rem);
+          font-size: clamp(1.8rem, 6.4vw, 6rem);
           letter-spacing: -1px;
           width: 100%;
         }
         @media (max-width: 767px) {
           .hero-title {
-            font-size: clamp(1.8rem, 10.5vw, 4rem);
+            font-size: clamp(1.7rem, 8.6vw, 3.6rem);
             letter-spacing: -0.5px;
           }
         }
@@ -297,28 +311,6 @@ export default function HeroScroll() {
           background: 'linear-gradient(to right, rgba(5,8,16,0.7) 0%, transparent 20%, transparent 80%, rgba(5,8,16,0.7) 100%)',
         }} />
 
-        {/* HUD corners */}
-        <HudCorner pos="tl" />
-        <HudCorner pos="tr" />
-        <HudCorner pos="bl" />
-        <HudCorner pos="br" />
-
-        {/* Top left label */}
-        <div className="hero-hud-label" style={{
-          pointerEvents: 'none',
-          position: 'absolute', left: '2.5rem', top: '5.5rem', zIndex: 10,
-          alignItems: 'center', gap: '0.6rem',
-        }}>
-          <div style={{ height: '1px', width: '2rem', background: 'rgba(0,102,255,0.6)' }} />
-          <span style={{
-            fontFamily: 'var(--font-space-mono)', fontSize: '0.62rem',
-            letterSpacing: '0.32em', textTransform: 'uppercase', color: 'var(--muted)',
-          }}>Portfolio — Front-End Designer</span>
-        </div>
-
-      
-   
-
         {/* Hero text — fades on scroll */}
         <div ref={heroTextRef} className="hero-bottom-area" style={{
           position: 'absolute', insetInline: 0, bottom: 0, zIndex: 10,
@@ -359,8 +351,13 @@ export default function HeroScroll() {
             textTransform: 'uppercase', letterSpacing: '0.18em', lineHeight: 1.75,
             color: 'var(--chrome-dark)', maxWidth: '42ch',
           }}>
-            Front-End Designer & Developer.<br />Scroll per entrare nel lavoro.
+            Front-End Designer & Developer.<br />Siti e interfacce che si muovono con te.
           </p>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
+            <a href="/contatti" className="btn">Parliamo del tuo progetto</a>
+            <a href="#about" className="btn">Scopri chi sono</a>
+          </div>
         </div>
 
         {/* Big text — appare a metà scroll */}
@@ -409,16 +406,7 @@ export default function HeroScroll() {
               boxShadow: '0 0 8px 1px rgba(0,102,255,0.6)',
             }} />
           </div>
-          <div className="hero-progress-wrap hero-bottom-text" style={{
-            paddingBottom: '1rem',
-            display: 'flex', justifyContent: 'space-between',
-            fontFamily: 'var(--font-space-mono)', fontSize: '0.6rem',
-            textTransform: 'uppercase', letterSpacing: '0.28em', color: 'var(--muted)',
-          }}>
-            <span>SEQ 001 / AR</span>
-            <span>RUSSO // PORTFOLIO</span>
-            <span>Scroll {'\u2193'}</span>
-          </div>
+          
         </div>
 
         {/* ── Dialogue cards — DESKTOP only ── */}
@@ -443,7 +431,7 @@ export default function HeroScroll() {
               }}
             >
               <div style={{
-                background: 'linear-gradient(135deg, rgba(5,8,16,0.97), rgba(0,20,50,0.94))',
+                background: 'rgba(6,12,30,.55)', backdropFilter: 'blur(18px)', borderRadius: 20,
                 border: '1px solid rgba(0,102,255,0.35)',
                 boxShadow: '0 0 32px -8px rgba(0,102,255,0.35), 0 8px 40px rgba(0,0,0,0.7)',
                 padding: '1.25rem 1.5rem',
@@ -567,27 +555,3 @@ export default function HeroScroll() {
   )
 }
 
-function HudCorner({ pos }: { pos: 'tl' | 'tr' | 'bl' | 'br' }) {
-  const s = 28
-  const posStyle: React.CSSProperties = {
-    pointerEvents: 'none', position: 'absolute', zIndex: 10,
-    color: 'rgba(0,102,255,0.55)',
-    ...(pos === 'tl' ? { left: '1.5rem', top: '5rem' }       : {}),
-    ...(pos === 'tr' ? { right: '1.5rem', top: '5rem' }      : {}),
-    ...(pos === 'bl' ? { left: '1.5rem', bottom: '3.5rem' }  : {}),
-    ...(pos === 'br' ? { right: '1.5rem', bottom: '3.5rem' } : {}),
-  }
-  const paths: Record<string, string> = {
-    tl: `M${s},0 L0,0 L0,${s}`,
-    tr: `M0,0 L${s},0 L${s},${s}`,
-    bl: `M0,0 L0,${s} L${s},${s}`,
-    br: `M0,${s} L${s},${s} L${s},0`,
-  }
-  return (
-    <div style={posStyle}>
-      <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} fill="none">
-        <path d={paths[pos]} stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-      </svg>
-    </div>
-  )
-}

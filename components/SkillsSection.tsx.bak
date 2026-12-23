@@ -931,7 +931,7 @@ export default function SkillsSection() {
               </div>
             )}
 
-            <Link href="/contatti" className="sk-contact-link">
+           <Link href="/contatti" className="sk-contact-link">
               Parliamo del tuo progetto
               <span aria-hidden="true">↗</span>
             </Link>

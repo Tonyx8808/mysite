@@ -11,9 +11,7 @@ import ServicesSection from '@/components/ServicesSection'
 import SkillsSection from '@/components/SkillsSection'
 import AIExperienceSection from '@/components/AIExperienceSection'
 import QuoteSection from '@/components/QuoteSection'
-import ContactSection from '@/components/ContactSection'
 import Footer from '@/components/Footer'
-import CookieBanner from '@/components/CookieBanner'
 
 import {
   initScrollReveal,
@@ -67,11 +65,9 @@ export default function Home() {
           <SkillsSection />
           <AIExperienceSection />
           <QuoteSection />
-          <ContactSection />
         </main>
 
         <Footer />
-        <CookieBanner />
       </div>
     </>
   )

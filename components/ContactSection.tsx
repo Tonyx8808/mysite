@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion'
 import emailjs from '@emailjs/browser'
 
@@ -29,6 +30,7 @@ const glass: React.CSSProperties = {
 const EASE = [0.16, 1, 0.3, 1] as const
 
 export default function ContactSection() {
+  const router = useRouter();
   const [name,    setName]    = useState('')
   const [email,   setEmail]   = useState('')
   const [message, setMessage] = useState('')
@@ -115,6 +117,42 @@ export default function ContactSection() {
       id="contact"
       style={{ padding: '120px clamp(1.2rem, 8%, 8%)', position: 'relative', overflow: 'hidden' }}
     >
+
+    <motion.button
+      type="button"
+      onClick={() => {
+          sessionStorage.setItem("skipHomeLoader", "1")
+          router.push("/")
+        }}
+      initial={{ opacity: 0, x: -14 }}
+      animate={{ opacity: 1, x: 0 }}
+      whileHover={{ scale: 1.04, y: -2 }}
+      whileTap={{ scale: 0.96 }}
+      style={{
+        position: "absolute",
+        top: 24,
+        left: 24,
+        zIndex: 50,
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 12,
+        padding: "13px 21px",
+        borderRadius: 999,
+        background: "rgba(5,12,30,.78)",
+        border: "1px solid rgba(59,130,246,.4)",
+        color: "#dceaff",
+        backdropFilter: "blur(20px)",
+        boxShadow: "0 0 25px rgba(59,130,246,.15)",
+        fontFamily: "var(--font-michroma), sans-serif",
+        fontSize: 9,
+        letterSpacing: ".12em",
+        cursor: "pointer",
+      }}
+    >
+      <span style={{ fontSize: 17 }}>←</span>
+      TORNA ALLA HOME
+    </motion.button>
+
       <style>{`
         .contact-grid {
           display: grid;

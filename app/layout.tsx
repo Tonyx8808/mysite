@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-import { Syne, Space_Mono, DM_Sans } from 'next/font/google'
+import { Syne, Space_Mono, DM_Sans , Michroma } from 'next/font/google'
 // TypeScript may complain about importing CSS modules without declarations in this repo.
 // Suppress the error for this global CSS side-effect import.
 // @ts-ignore
 import './globals.css'
+import './theme.css'
 import CookieBanner from '@/components/CookieBanner'
 
 // ── Font setup ───────────────────────────────────────────────────
@@ -21,6 +22,12 @@ const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: ['300', '400', '500'],
   variable: '--font-dm-sans',
+})
+
+const michroma = Michroma({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-michroma',
 })
 
 // ── Dominio ──────────────────────────────────────────────────────
@@ -89,7 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
    <html
   lang="it"
-  className={`${syne.variable} ${spaceMono.variable} ${dmSans.variable}`}
+  className={`${syne.variable} ${spaceMono.variable} ${dmSans.variable} ${michroma.variable}`}
   style={{ background: '#060914' }}
 >
   <body style={{ background: '#060914' }}>

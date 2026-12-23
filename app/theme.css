@@ -1,0 +1,175 @@
+/* app/theme.css — stile unico del sito. Gli !important servono a vincere
+   sugli stili scritti dentro i singoli componenti. */
+
+/* ══ SFONDO ══ */
+body { background: transparent !important; isolation: auto; }
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(ellipse 38% 30% at 18% 22%, rgba(0, 102, 255, .34), transparent 70%),
+    radial-gradient(ellipse 34% 36% at 82% 30%, rgba(123, 92, 255, .24), transparent 70%),
+    radial-gradient(ellipse 46% 32% at 55% 85%, rgba(0, 190, 255, .18), transparent 70%);
+  animation: th-aurora 22s ease-in-out infinite alternate;
+}
+body::after {
+  background:
+    conic-gradient(from 210deg at 60% 45%,
+      transparent 0 30%, rgba(50, 213, 255, .09) 40%, transparent 50% 72%,
+      rgba(162, 118, 255, .09) 82%, transparent 92%);
+  filter: blur(70px);
+  animation: th-aurora 30s ease-in-out infinite alternate-reverse;
+}
+@keyframes th-aurora {
+  from { transform: translate3d(-4%, -2%, 0) rotate(-3deg) scale(1); }
+  to   { transform: translate3d(4%, 3%, 0) rotate(4deg) scale(1.12); }
+}
+.global-spline-bg { opacity: .45; }
+
+/* le sezioni lasciano vedere lo sfondo */
+.sk-section, .ar-services, .ai-experience, .qt, .mq, #contact { background: transparent !important; }
+.ft, footer.ft { background: rgba(3, 8, 23, .55) !important; }
+
+/* ══ BOTTONI: come "Menu" ══ */
+.ar-services-cta,
+.sk-contact-link,
+.sk-pill,
+.contact-submit,
+.ft .ft-cta,
+.btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 26px !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  background:
+    linear-gradient(#08101f, #08101f) padding-box,
+    linear-gradient(110deg, #32d5ff, #398cff, #a276ff) border-box !important;
+  box-shadow: 0 0 26px rgba(0, 102, 255, .35) !important;
+  color: #fff !important;
+  font: 700 .9rem var(--font-syne), sans-serif !important;
+  letter-spacing: 0 !important;
+  cursor: pointer;
+  transition: box-shadow .25s, transform .25s !important;
+}
+.ar-services-cta:hover,
+.sk-contact-link:hover,
+.sk-pill:hover,
+.contact-submit:hover,
+.ft .ft-cta:hover,
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px rgba(0, 163, 255, .65) !important;
+}
+.sk-pill { min-height: 44px; font-size: .75rem !important; }
+.sk-pill.active {
+  background: linear-gradient(110deg, #0066ff, #00a3ff 55%, #7b5cff) !important;
+}
+
+/* ══ TESTI ══ */
+body, p, button, input, textarea { font-family: var(--font-syne), sans-serif !important; }
+h1, h2, h3, h4 { font-family: var(--font-syne), sans-serif !important; font-weight: 800 !important; }
+
+/* titoli di sezione, tutti uguali */
+.ar-services-heading-title,
+.sk-heading,
+.ai-experience h2,
+#contact .contact-header h2 {
+  font-size: clamp(2.3rem, 4.5vw, 4rem) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.05em !important;
+}
+
+/* paragrafi, tutti uguali */
+.ar-services-heading p,
+.sk-intro,
+.sk-description,
+.ai-experience-copy,
+.ar-about-description,
+.qt-intro,
+#contact p {
+  font-size: .95rem !important;
+  line-height: 1.8 !important;
+  letter-spacing: 0 !important;
+  color: rgba(220, 232, 255, .72) !important;
+}
+
+/* piccole etichette sopra i titoli */
+.ar-services-eyebrow,
+.sk-eyebrow,
+.ai-experience-kicker,
+.ar-about-eyebrow,
+.ar-about-top {
+  font-family: var(--font-space-mono), monospace !important;
+  font-size: .68rem !important;
+  letter-spacing: .2em !important;
+  color: #45d9ff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none; }
+}
+/* ══ MICHROMA ══ */
+html {
+  --font-syne: var(--font-michroma) !important;
+  --font-space-mono: var(--font-michroma) !important;
+  --font-dm-sans: var(--font-michroma) !important;
+}
+body, p, a, li, span, button, input, textarea, label, h1, h2, h3, h4, blockquote {
+  font-family: var(--font-michroma), sans-serif !important;
+}
+h1, h2, h3, h4, blockquote, .nv-label {
+  font-weight: 400 !important;
+  letter-spacing: -.02em !important;
+}
+.ar-services-heading-title, .sk-heading, .ai-experience h2, #contact .contact-header h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.3rem) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.02em !important;
+}
+.qt blockquote { font-size: clamp(1.4rem, 3vw, 2.6rem) !important; line-height: 1.4 !important; }
+.ar-about-name { font-size: clamp(2.8rem, 10vw, 10rem) !important; }
+.ar-about-heading { font-size: clamp(1.1rem, 1.6vw, 1.6rem) !important; line-height: 1.4 !important; }
+.ar-about-manifesto { font-size: clamp(.9rem, 1.1vw, 1.1rem) !important; }
+.nv-label { font-size: 1.05rem !important; }
+.ar-services-heading p, .sk-intro, .sk-description, .ai-experience-copy, .ai-experience-copy p,
+.ar-about-description, .qt-intro, .qt-grid p, #contact p {
+  font-size: .76rem !important;
+  line-height: 2 !important;
+}
+.ar-services-cta, .sk-contact-link, .contact-submit, .ft .ft-cta, .nv-toggle, .btn {
+  font-size: .7rem !important;
+  font-weight: 400 !important;
+}
+
+/* ══ BAGLIORE SUL RITRATTO ══ */
+.ar-about-portrait img {
+  animation: ar-rim-glow 3.2s ease-in-out infinite alternate;
+}
+@keyframes ar-rim-glow {
+  from {
+    filter:
+      drop-shadow(0 0 3px rgba(80, 200, 255, .55))
+      drop-shadow(0 0 18px rgba(0, 110, 255, .35))
+      drop-shadow(0 0 45px rgba(0, 90, 255, .18));
+  }
+  to {
+    filter:
+      drop-shadow(0 0 7px rgba(140, 230, 255, .95))
+      drop-shadow(0 0 30px rgba(0, 163, 255, .7))
+      drop-shadow(0 0 75px rgba(110, 90, 255, .45));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-about-portrait img { animation: none; }
+}

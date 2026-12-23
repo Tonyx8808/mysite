@@ -1,182 +1,166 @@
 'use client'
-import { useEffect, useState } from 'react'
 
-const MESSAGES = [
-  'Inizializzazione sistemi...',
-  'Caricamento moduli visivi...',
-  'Ottimizzazione pipeline...',
-  'Rendering esperienza...',
-  "Pronto all'avvio...",
-]
+import { useEffect, useRef, useState } from 'react'
+import { subscribePreload } from './HeroSection'
+
+const PHOTO = '/foto.png'
+const MIN_TIME = 3200
+
+type Dot = { x: number; y: number; tx: number; ty: number; delay: number; color: string; phase: number }
+
+const shade = (l: number) =>
+  l < 0.22 ? '#1c3f8f' : l < 0.45 ? '#2f74ff' : l < 0.65 ? '#32c8ff' : l < 0.82 ? '#b9e4ff' : '#ffffff'
 
 export default function Loader({ onDone }: { onDone: () => void }) {
-  const [percent, setPercent] = useState(0)
-  const [done, setDone] = useState(false)
-  const [remove, setRemove] = useState(false)   // ⭐ rimuove il loader dal DOM
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [pct, setPct] = useState(0)
+  const [leaving, setLeaving] = useState(false)
+  const [removed, setRemoved] = useState(false)
+
+  // A ogni caricamento la pagina riparte dall'inizio.
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual'
+    window.scrollTo(0, 0)
+  }, [])
+
 
   useEffect(() => {
-    const duration = 2400
-    const start = Date.now()
-    const ease = (t: number) =>
-      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
 
-    const tick = () => {
-      const elapsed = Date.now() - start
-      const t = Math.min(elapsed / duration, 1)
-      setPercent(Math.round(ease(t) * 100))
+    const w = window.innerWidth
+    const h = window.innerHeight
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    canvas.width = w * dpr
+    canvas.height = h * dpr
+    ctx.scale(dpr, dpr)
 
-      if (t < 1) {
-        requestAnimationFrame(tick)
-      } else {
-        setPercent(100)
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let dots: Dot[] = []
+    let size = 2
+    let real = 0
+    let raf = 0
+    let exitAt = 0
+    const start = performance.now()
+    const unsubscribe = subscribePreload((p) => { real = p })
 
-        setTimeout(() => {
-          setDone(true)
+    // il ritratto viene campionato in punti
+    const img = new Image()
+    img.onload = () => {
+      const cols = w < 600 ? 90 : 130
+      const rows = Math.round((cols * img.height) / img.width)
+      const off = document.createElement('canvas')
+      off.width = cols
+      off.height = rows
+      const o = off.getContext('2d', { willReadFrequently: true })
+      if (!o) return
+      o.drawImage(img, 0, 0, cols, rows)
+      const data = o.getImageData(0, 0, cols, rows).data
 
-          // ⭐ dopo la dissolvenza, rimuove il loader
-          setTimeout(() => {
-            onDone()
-            setRemove(true)
-          }, 900)
-        }, 350)
+      const boxH = Math.min(h * 0.66, (w * 0.95 * rows) / cols)
+      const cell = boxH / rows
+      const left = (w - cell * cols) / 2
+      const top = h * 0.43 - boxH / 2
+      size = Math.max(1.2, cell * 0.72)
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4
+          if (data[i + 3] < 130) continue
+          const lum = (data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11) / 255
+          const angle = Math.random() * Math.PI * 2
+          const far = Math.max(w, h) * (0.35 + Math.random() * 0.6)
+          const tx = left + x * cell
+          const ty = top + y * cell
+          dots.push({
+            tx, ty,
+            x: still ? tx : w / 2 + Math.cos(angle) * far,
+            y: still ? ty : h / 2 + Math.sin(angle) * far,
+            delay: (y / rows) * 0.3 + Math.random() * 0.15,
+            color: lum > 0.4 && Math.random() < 0.05 ? '#a276ff' : shade(lum),
+            phase: Math.random() * 6.28,
+          })
+        }
       }
     }
+    img.src = PHOTO
 
-    requestAnimationFrame(tick)
+    let shown = -1
+    const tick = (now: number) => {
+      const elapsed = now - start
+      const value = elapsed > 15000 ? 1 : Math.min(real, elapsed / MIN_TIME)
+      const next = Math.floor(value * 100)
+      if (next !== shown) { shown = next; setPct(next) }
+
+      if (!exitAt && value >= 1 && elapsed > MIN_TIME + 500) {
+        exitAt = now
+        setLeaving(true)
+        onDone()
+      }
+      const exit = exitAt ? Math.min(1, (now - exitAt) / 1100) : 0
+
+      ctx.clearRect(0, 0, w, h)
+      for (const d of dots) {
+        const t = Math.min(1, Math.max(0, (value - d.delay) / 0.55))
+        const e = 1 - Math.pow(1 - t, 3)
+        const wave = still ? 0 : Math.sin(now / 600 + d.phase) * 0.7
+        let x = d.x + (d.tx - d.x) * e + wave
+        let y = d.y + (d.ty - d.y) * e
+        if (exit && !still) {
+          const boost = exit * exit * (2 + d.phase)
+          x += (x - w / 2) * boost
+          y += (y - h * 0.43) * boost
+        }
+        ctx.globalAlpha = (0.2 + 0.8 * e) * (1 - exit)
+        ctx.fillStyle = d.color
+        ctx.fillRect(x, y, size, size)
+      }
+
+      if (exit >= 1) setRemoved(true)
+      else raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      img.onload = null
+      dots = []
+      unsubscribe()
+    }
   }, [onDone])
 
-  // ⭐ Loader completamente rimosso → non copre più nulla
-  if (remove) return null
-
-  const msgIdx = Math.min(
-    Math.floor((percent / 100) * (MESSAGES.length - 1)),
-    MESSAGES.length - 1
-  )
+  if (removed) return null
 
   return (
-    <div
-      id="loader"
-      className={done ? 'done' : ''}
-      style={{
-        pointerEvents: done ? 'none' : 'all',
-        background: 'var(--navy)',
-        transition: 'opacity 0.9s ease, transform 0.9s ease',
-        position: 'fixed',
-        inset: 0,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
+    <div className={`ld ${leaving ? 'out' : ''}`} role="status" aria-label={`Caricamento ${pct}%`}>
+      <style>{`
+        .ld { position: fixed; inset: 0; z-index: 9998; }
+        .ld.out { pointer-events: none; }
+        .ld-bg {
+          position: absolute; inset: 0; transition: opacity 1s ease;
+          background: radial-gradient(ellipse 60% 55% at 50% 42%, #0c2054, #030817 70%, #01030a);
+        }
+        .ld.out .ld-bg, .ld.out .ld-ui { opacity: 0; }
+        .ld canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .ld-ui {
+          position: absolute; left: 0; right: 0; bottom: 8vh; text-align: center;
+          transition: opacity .4s ease;
+        }
+        .ld-name { font-size: clamp(.9rem, 2.4vw, 1.5rem); letter-spacing: .5em; text-indent: .5em; color: #fff; text-shadow: 0 0 24px rgba(50, 213, 255, .7); }
+        .ld-role { margin-top: 12px; font-size: .55rem; letter-spacing: .34em; color: rgba(190, 215, 255, .6); }
+        .ld-line { width: min(360px, 70vw); height: 1px; margin: 26px auto 12px; background: rgba(120, 180, 255, .18); }
+        .ld-line i { display: block; height: 100%; background: linear-gradient(90deg, transparent, #32d5ff, #a276ff); box-shadow: 0 0 16px #32d5ff; }
+        .ld-pct { font-size: .65rem; letter-spacing: .25em; color: #45d9ff; }
+      `}</style>
 
-        // ⭐ z-index abbassato → CookieBanner è sopra
-        zIndex: 9998,
-      }}
-    >
-      {/* Glow ambientale */}
-      <div style={{
-        position: 'absolute',
-        width: '600px', height: '600px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(0,102,255,0.1) 0%, transparent 70%)',
-        filter: 'blur(60px)',
-        pointerEvents: 'none',
-      }} />
-
-      <div style={{
-        position: 'relative',
-        zIndex: 2,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '1.8rem',
-        width: 'min(480px, 90vw)',
-      }}>
-
-        {/* Logo + orbita */}
-        <div style={{
-          position: 'relative',
-          width: '220px', height: '220px',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}>
-          <div className="orbit" />
-
-          <div
-            className="logo-3d"
-            style={{
-              fontFamily: 'var(--font-syne)',
-              fontSize: 'clamp(3.8rem, 9vw, 6rem)',
-              fontWeight: 800,
-              letterSpacing: '-3px',
-              lineHeight: 1,
-              display: 'flex',
-              gap: '0.2em',
-              textShadow: '0 0 22px rgba(0,163,255,0.45)',
-              position: 'relative',
-              zIndex: 2,
-            }}
-          >
-            <span style={{ color: '#E8EDF8' }}>A</span>
-            <span style={{
-              background: 'linear-gradient(90deg, #0066FF, #00A3FF)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-              filter: 'drop-shadow(0 0 12px rgba(0,163,255,0.6))',
-            }}>R</span>
-          </div>
-        </div>
-
-        {/* Subtitle */}
-        <div style={{
-          fontFamily: 'var(--font-space-mono)',
-          fontSize: '0.75rem',
-          letterSpacing: '0.48em',
-          color: 'var(--chrome-dark)',
-          textTransform: 'uppercase',
-          opacity: 0.9,
-        }}>
-          ANTONIO RUSSO
-        </div>
-
-        {/* Progress bar */}
-        <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{
-            flex: 1, height: '3px',
-            background: 'rgba(0,102,255,0.15)',
-            borderRadius: '2px', overflow: 'hidden',
-          }}>
-            <div style={{
-              height: '100%',
-              width: percent + '%',
-              background: 'linear-gradient(90deg, #0066FF, #00A3FF)',
-              boxShadow: '0 0 18px rgba(0,163,255,0.7)',
-              transition: 'width 0.09s linear',
-            }} />
-          </div>
-          <span style={{
-            fontFamily: 'var(--font-space-mono)',
-            fontSize: '0.82rem',
-            color: 'var(--blue-neon)',
-            minWidth: '40px',
-            textAlign: 'right',
-            textShadow: '0 0 8px rgba(0,163,255,0.6)',
-          }}>
-            {percent}%
-          </span>
-        </div>
-
-        {/* Message */}
-        <div style={{
-          fontFamily: 'var(--font-space-mono)',
-          fontSize: '0.75rem',
-          color: 'var(--muted)',
-          letterSpacing: '0.12em',
-          opacity: 0.85,
-          minHeight: '1.2em',
-        }}>
-          {MESSAGES[msgIdx]}
-        </div>
+      <div className="ld-bg" />
+      <canvas ref={canvasRef} />
+      <div className="ld-ui">
+        <div className="ld-name">ANTONIO RUSSO</div>
+        <div className="ld-role">FRONT-END DESIGNER &amp; DEVELOPER</div>
+        <div className="ld-line"><i style={{ width: `${pct}%` }} /></div>
+        <div className="ld-pct">{pct}%</div>
       </div>
     </div>
   )

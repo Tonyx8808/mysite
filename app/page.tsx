@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useLayoutEffect } from 'react'
 
 import Loader from '@/components/Loader'
 import Navbar from '@/components/Navbar'
@@ -12,7 +12,6 @@ import SkillsSection from '@/components/SkillsSection'
 import AIExperienceSection from '@/components/AIExperienceSection'
 import QuoteSection from '@/components/QuoteSection'
 import Footer from '@/components/Footer'
-import CookieBanner from '@/components/CookieBanner'
 
 import {
   initScrollReveal,
@@ -26,6 +25,15 @@ import {
 
 export default function Home() {
   const [loaded, setLoaded] = useState(false)
+  const [showLoader, setShowLoader] = useState(true)
+
+  useLayoutEffect(() => {
+    if (sessionStorage.getItem('skipHomeLoader') === '1') {
+      sessionStorage.removeItem('skipHomeLoader')
+      setLoaded(true)
+      setShowLoader(false)
+    }
+  }, [])
 
   const handleLoaderDone = useCallback(() => {
     setLoaded(true)
@@ -48,7 +56,7 @@ export default function Home() {
       <div id="cursor" />
       <div id="cursor-dot" />
 
-      <Loader onDone={handleLoaderDone} />
+      {showLoader && <Loader onDone={handleLoaderDone} />}
 
       <div
         style={{
@@ -69,7 +77,6 @@ export default function Home() {
         </main>
 
         <Footer />
-        <CookieBanner />
       </div>
     </>
   )
